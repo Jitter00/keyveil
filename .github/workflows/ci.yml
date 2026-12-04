@@ -1,5 +1,6 @@
 # Lint and test on every push and pull request. release.yml reuses this workflow (workflow_call)
-# so main is checked once, by the release pipeline.
+# so main is checked once, by the release pipeline, and starts it (workflow_dispatch) on the
+# release pull request, which gets no run of its own because a workflow opened it.
 name: CI
 
 on:
@@ -8,6 +9,7 @@ on:
     tags-ignore: ["**"]
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

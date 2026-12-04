@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "python",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "include-component-in-tag": false,
+  "packages": {
+    ".": {
+      "package-name": "keyveil",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='keyveil')].version"
+        }
+      ]
+    }
+  },
+  "changelog-sections": [
+    {
+      "type": "feat",
+      "section": "Features"
+    },
+    {
+      "type": "fix",
+      "section": "Bug Fixes"
+    },
+    {
+      "type": "perf",
+      "section": "Performance Improvements"
+    },
+    {
+      "type": "docs",
+      "section": "docs",
+      "hidden": true
+    },
+    {
+      "type": "refactor",
+      "section": "refactor",
+      "hidden": true
+    },
+    {
+      "type": "test",
+      "section": "test",
+      "hidden": true
+    },
+    {
+      "type": "ci",
+      "section": "ci",
+      "hidden": true
+    },
+    {
+      "type": "build",
+      "section": "build",
+      "hidden": true
+    },
+    {
+      "type": "chore",
+      "section": "chore",
+      "hidden": true
+    },
+    {
+      "type": "style",
+      "section": "style",
+      "hidden": true
+    },
+    {
+      "type": "revert",
+      "section": "revert",
+      "hidden": true
+    }
+  ]
+}

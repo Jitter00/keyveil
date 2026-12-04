@@ -1,7 +1,5 @@
 # CHANGELOG
 
-<!-- version list -->
-
 ## v0.4.1 (2026-11-04)
 
 ### Bug Fixes
