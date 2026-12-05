@@ -32,9 +32,12 @@ Pull requests are **squash-merged**, and the PR title becomes the commit on `mai
 `.github/workflows/release.yml` runs on every push to `main`:
 
 1. **checks**: lint, tests on Python 3.11/3.12/3.13, install smoke test.
-2. **release**: python-semantic-release reads the commits since the last tag. If any of them
-   release, it bumps `pyproject.toml` and `uv.lock`, updates `CHANGELOG.md`, commits `chore(release): vX.Y.Z`,
-   tags `vX.Y.Z` and creates the GitHub Release. Otherwise everything after this step is skipped.
+2. **release**: release-please reads the commits since the last release. If any of them
+   release, it opens a release pull request that bumps `pyproject.toml` and `uv.lock` and updates
+   `CHANGELOG.md`. The workflow runs CI on that pull request, squash-merges it, tags `vX.Y.Z`
+   and creates the GitHub Release, all in the same run. Otherwise everything after this step is
+   skipped. If CI fails on the release pull request, it stays open: fix `main`, or merge it by
+   hand once it is green (the release then continues from that merge).
 3. **build**: builds the sdist and wheel from the tag once, checks their contents
    (`scripts/check-dist.py`), smoke-tests the wheel. Later jobs publish these exact files.
 4. **github-release-assets**: attaches the files to the GitHub Release.
@@ -46,21 +49,17 @@ the repository or anywhere else. All third-party actions are pinned to full comm
 
 ## One-time repository setup (maintainers)
 
-1. **Starting tag, pushed before `main`.** Pushing `main` starts the release workflow, so the
-   starting tag has to be on GitHub first; without it the release job stops with an error
-   (rather than inventing a first release from the whole history):
-   `git tag v0.2.0 && git push origin v0.2.0 && git push origin main`.
+1. **Starting version.** `.release-please-manifest.json` holds the last released version, and
+   its tag (`vX.Y.Z`) must be on GitHub: release-please reads the commits since that tag.
 2. **Merging.** Settings → General → Pull Requests: allow only *squash merging*, default commit
    message *Pull request title*.
 3. **Branch rules.** Settings → Rules → new ruleset for `main`: require a pull request and the
-   status checks `lint`, `test (3.11)`, `test (3.12)`, `test (3.13)`, `smoke` and
-   `conventional-title`; block force pushes.
-   The release job must be able to push its release commit and tag to `main`:
-   - if your ruleset lets you add **GitHub Actions** to its bypass list, do that (not possible
-     for a repository under a personal account: GitHub rejects it); or
-   - create a fine-grained token (or a GitHub App token) limited to this repository with
-     *Contents: read and write*, allowed to bypass the ruleset, and save it as the repository
-     secret `RELEASE_TOKEN`. The workflow uses it automatically when it exists.
+   status checks `lint`, `test (3.11)`, `test (3.12)`, `test (3.13)` and `smoke`; block force
+   pushes. Nobody needs to be on the bypass list and no token is stored: the release goes
+   through a pull request like every other change. Don't require `conventional-title`: the
+   release pull request is opened by the workflow, and GitHub starts no title check on it.
+   Settings → Actions → General → Workflow permissions: tick **Allow GitHub Actions to create
+   and approve pull requests**, or the release job can't open its pull request.
 4. **Environments.** Settings → Environments: create `testpypi` (no protection) and `pypi`
    with **Required reviewers** (yourself) and deployment branches limited to `main`.
 5. **PyPI and TestPyPI.** On each site (account with 2FA), add a *pending trusted publisher*:
